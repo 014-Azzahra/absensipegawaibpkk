@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi PPNPN | BPKK Kendari</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --blue: #1a56db; --blue-dark: #173b8c; --blue-light: #eff6ff;
+            --ink: #1e293b; --muted: #64748b; --line: #e2e8f0;
+            --green: #047857; --green-light: #ecfdf5;
+            --red: #b91c1c; --red-light: #fef2f2;
+            --amber: #b45309; --amber-light: #fffbeb;
+            --purple: #7c3aed; --purple-light: #f5f3ff;
+            --radius: 16px; --shadow: 0 4px 20px #0f172a08; --sidebar-w: 240px;
+        }
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; background: #f8fafc; color: var(--ink); 
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .top-navbar { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .brand-area { display: flex; align-items: center; gap: 10px; }
+        .brand-area img { width: 90px; height: 50px; object-fit: contain; }
+        .brand-text strong { display: block; color: var(--blue); font-size: 15px; }
+        .brand-text span { font-size: 11px; color: var(--muted); }
+        .btn-logout { padding: 8px 16px; border-radius: 9px; border: 1px solid #fecaca; background: var(--red-light); color: var(--red); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 13px; transition: 0.2s; }
+        
+        .app-shell { display: flex; min-height: calc(100vh - 65px); }
+        .sidebar { width: var(--sidebar-w); background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; position: sticky; top: 65px; height: calc(100vh - 65px); flex-shrink: 0; transition: width 0.3s; }
+        .sidebar-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; padding: 0 12px; margin-bottom: 10px; }
+        .main-menu { display: flex; flex-direction: column; gap: 4px; }
+        .menu-item { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 10px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .menu-item.active { background: var(--blue); color: #fff; box-shadow: 0 4px 10px -2px #1a56db66; }
+        .menu-icon { font-size: 17px; width: 22px; text-align: center; }
+        .app-main { flex: 1; max-width: 950px; margin: 0 auto; padding: 28px 24px; min-width: 0; }
+
+        .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
+        .btn-primary { background: var(--blue); color: #fff; border: 0; border-radius: 9px; padding: 14px 18px; font-weight: 600; font-size: 14.5px; cursor: pointer; width: 100%; font-family: inherit; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; }
+        .form-group { display: grid; gap: 8px; margin: 16px 0; }
+        .form-group label { font-weight: 600; font-size: 14px; }
+        .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; font: inherit; }
+        textarea.form-control { min-height: 100px; resize: vertical; }
+        .notice { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; display: none; }
+        .notice:not(:empty) { display: block; }
+        .notice.success { background: var(--green-light); color: var(--green); border: 1px solid #a7f3d0; }
+        .notice.error { background: var(--red-light); color: var(--red); border: 1px solid #fecaca; }
+
+        .welcome-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; }
+        .welcome-header h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .welcome-header p { margin: 0; color: var(--muted); font-size: 14px; }
+        
+        .time-box { text-align: right; background: #fff; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 4px 15px #0f172a05; flex-shrink: 0; }
+        .time-box span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+        .time-box strong { font-size: 26px; color: var(--blue); font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
+
+        .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; align-items: stretch; }
+        
+        .hero-card-left { 
+            border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden; 
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 180px; 
+            box-shadow: 0 8px 20px -5px rgba(26, 86, 219, 0.3); transition: 0.3s;
+        }
+        .hero-card-left.bg-blue { background: linear-gradient(135deg, #3478e8, #1a56db); }
+        .hero-card-left.bg-green { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 8px 20px -5px rgba(4, 120, 87, 0.3); }
+        .hero-card-left.bg-amber { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 8px 20px -5px rgba(180, 83, 9, 0.3); }
+        .hero-card-left::before { content: ''; position: absolute; right: -20px; bottom: -20px; width: 140px; height: 140px; background: #ffffff1a; border-radius: 50%; }
+        .hero-card-left h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; position: relative; z-index: 2; }
+        .hero-card-left p { margin: 0 0 12px; font-size: 13px; opacity: 0.9; max-width: 90%; position: relative; z-index: 2; line-height: 1.4; }
+        
+        .hero-jam-box { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 10px; display: flex; justify-content: space-around; text-align: center; margin-bottom: 12px; z-index: 2; position: relative; }
+        .hero-jam-box div { font-size: 11px; font-weight: 500; opacity: 0.9; }
+        .hero-jam-box strong { display: block; font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+        .btn-hero-action { background: #fff; color: var(--ink); border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; text-decoration: none; transition: 0.2s; position: relative; z-index: 2; }
+        .btn-hero-action:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-hero-action.btn-blue { color: var(--blue); }
+        .btn-hero-action.btn-green { color: var(--green); }
+        .btn-hero-action.btn-disabled { background: rgba(255,255,255,0.2); color: #fff; cursor: not-allowed; }
+
+        .hero-card-right { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow); }
+        .info-list { display: flex; flex-direction: column; gap: 16px; }
+        .info-row { display: flex; align-items: center; gap: 14px; }
+        .info-row-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--blue-light); color: var(--blue); display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .info-row-text small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-row-text strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+
+        .dash-title { font-size: 16px; font-weight: 700; margin: 0 0 16px 0; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+        .dash-title a { font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 600; }
+        .dash-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .dash-mini-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); transition: 0.2s; }
+        .dash-mini-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #0f172a10; }
+        .dash-mini-header { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+        .dash-mini-card strong { font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1; }
+
+        .quick-menu-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+        .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .quick-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-decoration: none; color: inherit; transition: 0.2s; }
+        .quick-item:hover { border-color: #bfdbfe; box-shadow: 0 4px 12px #1a56db10; transform: translateY(-2px); }
+        .quick-item-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px; flex-shrink: 0; }
+        .quick-item-text h5 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+        .quick-item-text p { margin: 0; font-size: 12px; color: var(--muted); }
+
+        .header-card { background: linear-gradient(120deg, var(--blue-dark), #3478e8); color: #fff; border-radius: var(--radius); padding: 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 16px; }
+        .header-card h2 { margin: 0 0 5px; font-size: 22px; }
+        .datetime-box h3 { font-size: 32px; margin: 0; font-variant-numeric: tabular-nums; }
+        .location-banner { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 14px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-weight: 600; margin-bottom: 16px; font-size: 14px; }
+        .location-banner.error { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .tab-pill-container { display: flex; background: #f1f5f9; border-radius: 12px; padding: 6px; margin-bottom: 24px; }
+        .tab-pill-btn { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 8px; font-weight: 700; font-size: 14.5px; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .tab-pill-btn.active { background: #fff; color: var(--blue); box-shadow: 0 2px 8px #0f172a0d; }
+        
+        .camera-wrapper {
+            background: #1e293b; border-radius: 16px; overflow: hidden; position: relative;
+            width: 100%; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #94a3b8; cursor: pointer; transition: height 0.3s ease;
+            margin-top: 10px; border: 2px dashed #475569;
+        }
+        .camera-wrapper.active { height: 350px; border-style: solid; } 
+        .camera-wrapper svg.icon-camera { width: 36px; height: 36px; margin-bottom: 8px; }
+        .camera-wrapper span.teks-kamera { font-size: 14px; font-weight: 500; }
+        
+        .camera-wrapper video { width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; z-index: 1; }
+        .camera-wrapper img.preview-foto { width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        .shutter-btn {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 4px solid #cbd5e1;
+            cursor: pointer; z-index: 10; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .aksi-kamera { display: none; margin-top: 12px; justify-content: center; gap: 10px; }
+        .aksi-kamera button { padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+        .btn-ulangi { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+        .btn-gunakan { background: var(--blue); color: #fff; }
+        .tab-content { display: none; } .tab-content.active { display: block; }
+
+        .rekap-header { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(120deg, var(--blue-dark), #3478e8); color: #fff; border-radius: var(--radius); padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 25px -5px #1a56db66; }
+        .rekap-header h2 { margin: 0 0 5px; font-size: 24px; font-weight: 700; }
+        .rekap-header p { margin: 0; opacity: 0.9; font-size: 14px; }
+        
+        .filter-periode-wrapper { position: relative; display: inline-block; flex-shrink: 0; }
+        .filter-periode-input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
+        .filter-periode-btn { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 14px; border-radius: 10px; color: #fff; display: flex; align-items: center; gap: 10px; transition: 0.2s; pointer-events: none; }
+        .filter-periode-btn:hover { background: rgba(255, 255, 255, 0.25); }
+        .filter-periode-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .filter-periode-text { text-align: left; flex: 1; }
+        .filter-periode-text small { display: block; font-size: 10px; font-weight: 500; opacity: 0.9; margin-bottom: 1px; }
+        .filter-periode-text strong { display: block; font-size: 13px; font-weight: 600; }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .dashboard-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 4px 15px #0f172a05; transition: transform 0.2s; }
+        .dashboard-card:hover { transform: translateY(-3px); }
+        .dash-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; justify-content: center; align-items: center; font-size: 24px; flex-shrink: 0; }
+        .dash-info small { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+        .dash-info strong { display: block; font-size: 24px; font-weight: 700; color: var(--ink); }
+
+        .rincian-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .rincian-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
+        .rincian-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .rincian-item { background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid var(--line); text-align: center; }
+        .rincian-item span { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+        .rincian-item strong { display: block; font-size: 22px; font-weight: 700; }
+
+        .table-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); overflow: hidden; }
+        .table-responsive { overflow-x: auto; margin-top: 12px; border-radius: 8px; border: 1px solid var(--line); }
+        table { width: 100%; border-collapse: collapse; min-width: 880px; }
+        th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+        th { background: #f8fafc; text-transform: uppercase; font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+        .badge-telat { background: var(--red-light); color: var(--red); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; display: inline-block; }
+
+        /* Tombol Foto (Masuk & Pulang dalam satu kolom) */
+        .foto-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-lihat-foto {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 10px; border-radius: 7px;
+            border: 1px solid var(--line); background: #fff;
+            color: var(--blue); font-weight: 600; font-size: 12px;
+            font-family: inherit; cursor: pointer; transition: 0.2s; white-space: nowrap;
+        }
+        .btn-lihat-foto:hover { background: var(--blue-light); border-color: #bfdbfe; transform: translateY(-1px); }
+        .btn-lihat-foto.pulang { color: var(--green); }
+        .btn-lihat-foto.pulang:hover { background: var(--green-light); border-color: #a7f3d0; }
+        .btn-lihat-foto svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .btn-lihat-foto:disabled, .btn-lihat-foto.kosong {
+            color: #94a3b8; cursor: not-allowed;
+            background: #f8fafc; border-style: dashed; opacity: 0.7;
+        }
+        .btn-lihat-foto.kosong:hover { background: #f8fafc; border-color: var(--line); transform: none; }
+
+        /* Modal Popup Foto */
+        .foto-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.88); z-index: 9999;
+            align-items: center; justify-content: center;
+            padding: 20px; backdrop-filter: blur(4px);
+        }
+        .foto-modal.active { display: flex; }
+        .foto-modal-box {
+            position: relative; max-width: 90vw; max-height: 88vh;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        .foto-modal-box img {
+            max-width: 90vw; max-height: 78vh;
+            border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            object-fit: contain; background: #1e293b;
+        }
+        .foto-modal-caption { color: #e2e8f0; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; }
+        .foto-modal-close {
+            position: absolute; top: -14px; right: -14px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: #fff; border: none; color: var(--ink);
+            font-size: 22px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: 0.2s; line-height: 1;
+        }
+        .foto-modal-close:hover { background: #fef2f2; color: var(--red); transform: rotate(90deg); }
+
+        .kegiatan-cell { max-width: 240px; }
+        .kegiatan-cell .kegiatan-text {
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+            overflow: hidden; font-size: 13px; line-height: 1.4;
+        }
+        .kegiatan-cell .kegiatan-empty { color: #94a3b8; font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 16px; }
+            .quick-grid { grid-template-columns: 1fr; }
+            .dash-mini-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+            .rincian-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .top-navbar { padding: 10px 16px; }
+            .brand-text span { display: none; }
+            .app-shell { flex-direction: row; }
+            .sidebar { width: 70px; padding: 16px 8px; align-items: center; }
+            .sidebar-label { display: none; }
+            .main-menu { width: 100%; }
+            .menu-item { flex-direction: column; justify-content: center; padding: 12px 4px; gap: 6px; }
+            .menu-item .menu-label { font-size: 10px; text-align: center; }
+            .menu-icon { font-size: 20px; }
+            .app-main { padding: 16px 12px; }
+            .welcome-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .time-box { width: 100%; text-align: left; display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 16px; }
+            .time-box strong { font-size: 22px; }
+            .hero-card-left, .hero-card-right { padding: 18px; min-height: 180px; }
+            .header-card { flex-direction: column; align-items: flex-start; padding: 16px; gap: 10px; }
+            .datetime-box h3 { font-size: 24px; }
+            .camera-wrapper.active { height: 300px; }
+            .rekap-header { flex-direction: column; align-items: flex-start; padding: 20px; gap: 16px; }
+            .filter-periode-wrapper { width: 100%; }
+            .filter-periode-btn { width: 100%; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 12px; }
+        }
+        @media (max-width: 480px) {
+            .sidebar { width: 60px; padding: 12px 4px; }
+            .menu-item .menu-label { display: none; }
+            .menu-icon { font-size: 22px; }
+            .app-main { padding: 12px 8px; }
+            .rincian-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-navbar">
+    <div class="brand-area">
+        <img src="img/logo-bpkk.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+            <strong>Presensi PPNPN</strong>
+            <span>Balai Perluasan Kesempatan Kerja Kendari</span>
+        </div>
+    </div>
+    <button class="btn-logout" id="btn-keluar" type="button">Keluar</button>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-label">Menu</div>
+        <nav class="main-menu" id="main-menu"></nav>
+    </aside>
+    <main class="app-main" id="app-main"></main>
+</div>
+
+<!-- Modal Popup Foto -->
+<div class="foto-modal" id="foto-modal">
+    <div class="foto-modal-box">
+        <button class="foto-modal-close" id="foto-modal-close" type="button">&times;</button>
+        <img id="foto-modal-img" src="" alt="Preview Foto">
+        <div class="foto-modal-caption" id="foto-modal-caption"></div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+/* ============================================================
+   1. DATA & STATE
+   ============================================================ */
+let KONFIG = { kantor: { lat: -3.971464128431429, lon: 122.51444925176875 }, radiusMeter: 500, jamMasuk: '08:00', jamPulang: '16:00' };
+
+let pegawaiAktif = null;
+let absenHariIni = null;
+let posisiTerakhir = null;
+let fotoMasuk = '', fotoPulang = '';
+let streamKamera = null, fotoSementara = { masuk: '', pulang: '' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bulanIni = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`; };
+
+async function muatHariIni() {
+    try { absenHariIni = (await Api.get('/api/absensi/hari-ini')).absensi; }
+    catch (e) { absenHariIni = null; }
+    return absenHariIni;
+}
+const formatTgl = (date = new Date()) => date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function setPesan(id, pesan, tipe = 'error') {
+    const el = $(id);
+    if (el) { el.textContent = pesan; el.className = `notice ${tipe}`; }
+}
+
+const hitungJarak = (lat1, lon1, lat2, lon2) => {
+    const R = 6371000, rad = (n) => n * Math.PI / 180;
+    const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+};
+const ambilLokasi = () => new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('Browser tidak mendukung GPS.'));
+    navigator.geolocation.getCurrentPosition((pos) => {
+        const jarak = hitungJarak(pos.coords.latitude, pos.coords.longitude, KONFIG.kantor.lat, KONFIG.kantor.lon);
+        if (jarak > KONFIG.radiusMeter) return reject(new Error(`Di luar radius (${Math.round(jarak)}m dari kantor; maks. ${KONFIG.radiusMeter}m).`));
+        resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, jarak });
+    }, () => reject(new Error('Akses GPS ditolak/gagal.')), { enableHighAccuracy: true });
+});
+
+/* ============================================================
+   2. ROUTER
+   ============================================================ */
+const PAGES = {
+    beranda: { label: 'Beranda', icon: '🏠', render: renderBeranda, init: initBeranda },
+    absen: { label: 'Absen', icon: '🕘', render: renderAbsen, init: initAbsen },
+    rekap: { label: 'Rekap', icon: '📊', render: renderRekap, init: initRekap }
+};
+
+function navigate(page) {
+    stopKamera();
+    $('main-menu').innerHTML = Object.entries(PAGES).map(([k, v]) => `
+        <a class="menu-item ${page === k ? 'active' : ''}" href="#${k}">
+            <span class="menu-icon">${v.icon}</span> <span class="menu-label">${v.label}</span>
+        </a>
+    `).join('');
+    $('app-main').innerHTML = PAGES[page].render();
+    PAGES[page].init();
+}
+
+function startJam() { setInterval(() => { if($('jam')) $('jam').textContent = new Date().toLocaleTimeString('id-ID'); }, 1000); }
+
+/* ============================================================
+   3. HALAMAN BERANDA
+   ============================================================ */
+function renderBeranda() {
+    return `
+        <div class="welcome-header">
+            <div>
+                <h2>Halo, ${esc(pegawaiAktif.nama)} 👋</h2>
+                <p>Semangat hari ini! Jangan lupa absen sesuai jadwal.</p>
+            </div>
+            <div class="time-box">
+                <span>${formatTgl()}</span>
+                <strong id="jam">00:00:00</strong>
+            </div>
+        </div>
+
+        <div class="hero-grid">
+            <div class="hero-card-left bg-blue" id="card-absen-kiri">
+                <div id="konten-kiri-atas">
+                    <h3><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg> Absensi Masuk</h3>
+                    <p>Lakukan absensi dengan foto dan lokasi sesuai radius kantor.</p>
+                </div>
+                <div id="konten-kiri-bawah">
+                    <a href="#absen" class="btn-hero-action btn-blue">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        Absen Sekarang
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-card-right">
+                <div class="info-list">
+                    <div class="info-row">
+                        <div class="info-row-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                        <div class="info-row-text">
+                            <small>Nama Pegawai</small>
+                            <strong>${esc(pegawaiAktif.nama)}</strong>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-row-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
+                        <div class="info-row-text">
+                            <small>Posisi / Jabatan</small>
+                            <strong>${esc(pegawaiAktif.jabatan)}</strong>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-row-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                        <div class="info-row-text">
+                            <small>Jam Kerja Kantor</small>
+                            <strong>${esc(KONFIG.jamMasuk)} - ${esc(KONFIG.jamPulang)}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-title">
+            Rekap Kehadiran Bulan Ini
+            <a href="#rekap">Lihat Detail &rarr;</a>
+        </div>
+        <div class="dash-mini-grid">
+            <div class="dash-mini-card">
+                <div class="dash-mini-header" style="color: var(--green);">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Hadir
+                </div>
+                <strong id="dash-hadir">0</strong>
+            </div>
+            <div class="dash-mini-card">
+                <div class="dash-mini-header" style="color: var(--amber);">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    Terlambat
+                </div>
+                <strong id="dash-terlambat">0</strong>
+            </div>
+            <div class="dash-mini-card">
+                <div class="dash-mini-header" style="color: var(--blue);">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Izin/Sakit/Cuti
+                </div>
+                <strong id="dash-izin">0</strong>
+            </div>
+            <div class="dash-mini-card">
+                <div class="dash-mini-header" style="color: var(--red);">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                    Tanpa Ket.
+                </div>
+                <strong id="dash-tanpa">0</strong>
+            </div>
+        </div>
+
+        <div class="quick-menu-title">Menu Cepat</div>
+        <div class="quick-grid">
+            <a href="#rekap" class="quick-item">
+                <div class="quick-item-icon" style="background:#eff6ff; color:#1a56db;"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
+                <div class="quick-item-text"><h5>Rekap Kehadiran</h5><p>Lihat daftar kehadiran Anda</p></div>
+            </a>
+            <a href="#absen" class="quick-item">
+                <div class="quick-item-icon" style="background:#ecfdf5; color:#047857;"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></div>
+                <div class="quick-item-text"><h5>Halaman Absen</h5><p>Lakukan absen masuk / pulang</p></div>
+            </a>
+        </div>
+    `;
+}
+
+async function initBeranda() {
+    startJam();
+    let rec = null;
+    try {
+        const [rk, hari] = await Promise.all([Api.get(`/api/absensi/rekap?bulan=${bulanIni()}`), Api.get('/api/absensi/hari-ini')]);
+        if (!$('dash-hadir')) return;
+        const r = rk.rekap;
+        $('dash-hadir').textContent = r.hadir;
+        $('dash-terlambat').textContent = r.terlambat;
+        $('dash-izin').textContent = r.izin + r.sakit + r.cuti;
+        $('dash-tanpa').textContent = r.tanpaKeterangan;
+        rec = hari.absensi; absenHariIni = rec;
+    } catch (e) { return; }
+    const cardKiri = $('card-absen-kiri');
+    const kontenAtas = $('konten-kiri-atas');
+    const kontenBawah = $('konten-kiri-bawah');
+
+    if (!rec) {
+        cardKiri.className = 'hero-card-left bg-blue';
+        kontenAtas.innerHTML = `
+            <h3><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg> Absensi Masuk</h3>
+            <p>Lakukan absensi dengan foto dan lokasi sesuai radius kantor.</p>
+        `;
+        kontenBawah.innerHTML = `
+            <a href="#absen" class="btn-hero-action btn-blue">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                Absen Sekarang
+            </a>
+        `;
+    } 
+    else if (rec.status === 'hadir') {
+        if (!rec.jamPulang) {
+            cardKiri.className = 'hero-card-left bg-green';
+            kontenAtas.innerHTML = `
+                <h3><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Sudah Absen Masuk</h3>
+                <p>Jangan lupa absen pulang saat selesai bekerja hari ini.</p>
+                <div class="hero-jam-box">
+                    <div>Jam Masuk <strong>${rec.jamMasuk}</strong></div>
+                </div>
+            `;
+            kontenBawah.innerHTML = `
+                <a href="#absen" class="btn-hero-action btn-green" onclick="window.bukaTabPulang = true">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    Absen Pulang
+                </a>
+            `;
+        } else {
+            cardKiri.className = 'hero-card-left bg-green';
+            kontenAtas.innerHTML = `
+                <h3><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Absensi Selesai</h3>
+                <p>Terima kasih! Absensi Anda untuk hari ini sudah lengkap.</p>
+                <div class="hero-jam-box">
+                    <div>Jam Masuk <strong>${rec.jamMasuk}</strong></div>
+                    <div>Jam Pulang <strong>${rec.jamPulang}</strong></div>
+                </div>
+            `;
+            kontenBawah.innerHTML = `
+                <div class="btn-hero-action btn-disabled">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Absensi Lengkap
+                </div>
+            `;
+        }
+    } 
+    else {
+        cardKiri.className = 'hero-card-left bg-amber';
+        kontenAtas.innerHTML = `
+            <h3><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Absensi ${rec.status.toUpperCase()}</h3>
+            <p>Anda tercatat <strong>${rec.status}</strong> pada hari ini. Alasan: "${esc(rec.alasan)}"</p>
+        `;
+        kontenBawah.innerHTML = `
+            <div class="btn-hero-action btn-disabled">
+                Tercatat ${rec.status.toUpperCase()}
+            </div>
+        `;
+    }
+}
+
+/* ============================================================
+   4. HALAMAN ABSEN
+   ============================================================ */
+function renderAbsen() {
+    return `
+        <div class="header-card">
+            <div><h2>${esc(pegawaiAktif.nama)}</h2><p>${esc(pegawaiAktif.jabatan)}</p></div>
+            <div class="datetime-box"><h3 id="jam">00:00:00</h3><span>${formatTgl()}</span></div>
+        </div>
+        <div class="location-banner" id="banner-lokasi">Memeriksa radius...</div>
+        <section class="card">
+            <div class="tab-pill-container">
+                <button class="tab-pill-btn active" id="btn-tab-masuk">➔ Absen Masuk</button>
+                <button class="tab-pill-btn" id="btn-tab-pulang" disabled>➔ Absen Pulang</button>
+            </div>
+
+            <div class="tab-content active" id="content-masuk">
+                <div class="form-group">
+                    <label>Status Kehadiran</label>
+                    <select class="form-control" id="status-kehadiran">
+                        <option value="hadir">Hadir di Kantor</option>
+                        <option value="izin">Izin</option>
+                        <option value="sakit">Sakit</option>
+                        <option value="cuti">Cuti</option>
+                    </select>
+                </div>
+                <div class="form-group" id="area-izin" style="display:none;">
+                    <label class="label-required">Alasan Izin / Sakit / Cuti</label>
+                    <textarea class="form-control" id="alasan-izin" placeholder="Tuliskan alasan..."></textarea>
+                </div>
+                <div class="form-group" id="area-kamera">
+                    <label>Foto Selfie Presensi</label>
+                    <div id="wrapper-masuk" class="camera-wrapper">
+                        <svg class="icon-camera" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"></path><path d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"></path></svg>
+                        <span class="teks-kamera">Klik untuk membuka kamera</span>
+                        <video id="video-masuk" autoplay playsinline></video>
+                        <img id="preview-masuk" class="preview-foto" alt="Preview">
+                        <button type="button" id="shutter-masuk" class="shutter-btn"></button>
+                    </div>
+                    <div class="aksi-kamera" id="konfirmasi-masuk">
+                        <button type="button" class="btn-ulangi" id="btn-ulangi-masuk">Ulangi</button>
+                        <button type="button" class="btn-gunakan" id="btn-gunakan-masuk">Gunakan Foto</button>
+                    </div>
+                    <canvas id="canvas-masuk" style="display:none;"></canvas>
+                    <div id="pesan-foto-masuk" class="notice"></div>
+                </div>
+                <button class="btn-primary" id="btn-absen-masuk" disabled>Kirim Absen Masuk</button>
+                <div id="pesan-masuk" class="notice"></div>
+            </div>
+
+            <div class="tab-content" id="content-pulang">
+                <div class="form-group">
+                    <label>Kegiatan hari ini</label>
+                    <textarea class="form-control" id="kegiatan-pulang" placeholder="Tuliskan kegiatan..."></textarea>
+                    <button type="button" class="btn-ulangi" id="btn-simpan-kegiatan" style="margin-top:8px;">Simpan Kegiatan</button>
+                    <div id="pesan-kegiatan" class="notice"></div>
+                </div>
+                <div class="form-group">
+                    <label>Foto Selfie Pulang</label>
+                    <div id="wrapper-pulang" class="camera-wrapper">
+                        <svg class="icon-camera" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"></path><path d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"></path></svg>
+                        <span class="teks-kamera">Klik untuk membuka kamera</span>
+                        <video id="video-pulang" autoplay playsinline></video>
+                        <img id="preview-pulang" class="preview-foto" alt="Preview">
+                        <button type="button" id="shutter-pulang" class="shutter-btn"></button>
+                    </div>
+                    <div class="aksi-kamera" id="konfirmasi-pulang">
+                        <button type="button" class="btn-ulangi" id="btn-ulangi-pulang">Ulangi</button>
+                        <button type="button" class="btn-gunakan" id="btn-gunakan-pulang">Gunakan Foto</button>
+                    </div>
+                    <canvas id="canvas-pulang" style="display:none;"></canvas>
+                    <div id="pesan-foto-pulang" class="notice"></div>
+                </div>
+                <button class="btn-primary" id="btn-absen-pulang" disabled>Kirim Absen Pulang</button>
+                <div id="pesan-pulang" class="notice"></div>
+            </div>
+        </section>
+    `;
+}
+
+function initAbsen() {
+    startJam(); fotoMasuk = ''; fotoPulang = ''; posisiTerakhir = null;
+    
+    ambilLokasi().then(lok => {
+        posisiTerakhir = lok;
+        $('banner-lokasi').className = 'location-banner';
+        $('banner-lokasi').innerHTML = `✅ Anda berada di dalam radius kantor (Maks. ${KONFIG.radiusMeter}m).`;
+        cekTombol();
+    }).catch(err => {
+        $('banner-lokasi').className = 'location-banner error';
+        $('banner-lokasi').innerHTML = `❌ ${err.message}`;
+    });
+
+    $('status-kehadiran').onchange = () => {
+        const isHadir = $('status-kehadiran').value === 'hadir';
+        $('area-izin').style.display = isHadir ? 'none' : 'block';
+        $('area-kamera').style.display = isHadir ? 'block' : 'none';
+        cekTombol();
+    };
+
+    $('btn-tab-masuk').onclick = () => {
+        $('btn-tab-masuk').classList.add('active'); $('btn-tab-pulang').classList.remove('active');
+        $('content-masuk').classList.add('active'); $('content-pulang').classList.remove('active');
+    };
+    $('btn-tab-pulang').onclick = () => {
+        $('btn-tab-pulang').classList.add('active'); $('btn-tab-masuk').classList.remove('active');
+        $('content-pulang').classList.add('active'); $('content-masuk').classList.remove('active');
+    };
+
+    $('kegiatan-pulang').oninput = cekTombol;
+
+    $('wrapper-masuk').onclick = (e) => {
+        if (e.target.id === 'shutter-masuk') return;
+        if ($('video-masuk').style.display !== 'block' && $('preview-masuk').style.display !== 'block') bukaKamera('masuk');
+    };
+    $('shutter-masuk').onclick = (e) => { e.stopPropagation(); ambilFoto('masuk'); };
+    $('btn-ulangi-masuk').onclick = () => bukaKamera('masuk');
+    $('btn-gunakan-masuk').onclick = () => { fotoMasuk = fotoSementara.masuk; $('konfirmasi-masuk').style.display='none'; cekTombol(); };
+
+    $('wrapper-pulang').onclick = (e) => {
+        if (e.target.id === 'shutter-pulang') return;
+        if ($('video-pulang').style.display !== 'block' && $('preview-pulang').style.display !== 'block') bukaKamera('pulang');
+    };
+    $('shutter-pulang').onclick = (e) => { e.stopPropagation(); ambilFoto('pulang'); };
+    $('btn-ulangi-pulang').onclick = () => bukaKamera('pulang');
+    $('btn-gunakan-pulang').onclick = () => { fotoPulang = fotoSementara.pulang; $('konfirmasi-pulang').style.display='none'; cekTombol(); };
+
+    $('btn-absen-masuk').onclick = kirimMasuk;
+    $('btn-absen-pulang').onclick = kirimPulang;
+    $('btn-simpan-kegiatan').onclick = simpanKegiatan;
+
+    cekTombol();
+    muatHariIni().then(() => {
+        if (!$('kegiatan-pulang')) return;
+        if (absenHariIni && absenHariIni.kegiatan && !$('kegiatan-pulang').value) $('kegiatan-pulang').value = absenHariIni.kegiatan;
+        cekTombol();
+        if (window.bukaTabPulang) {
+            window.bukaTabPulang = false;
+            if (!$('btn-tab-pulang').disabled) $('btn-tab-pulang').click();
+        }
+    });
+}
+
+/* ============================================================
+   5. HALAMAN REKAP
+   ============================================================ */
+function renderRekap() {
+    const now = new Date();
+    const defaultMonth = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+    return `
+        <div class="rekap-header">
+            <div>
+                <h2>Rekapitulasi Absensi</h2>
+                <p><strong>${esc(pegawaiAktif.nama)}</strong> • ${esc(pegawaiAktif.jabatan)} — ringkasan kehadiran berdasarkan periode yang dipilih.</p>
+            </div>
+            
+            <div class="filter-periode-wrapper">
+                <input type="month" id="filter-bulan" class="filter-periode-input">
+                <div class="filter-periode-btn" onclick="document.getElementById('filter-bulan').showPicker()">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <div class="filter-periode-text">
+                        <small>Periode</small>
+                        <strong id="periode-text">${defaultMonth}</strong>
+                    </div>
+                    <svg width="16" height="16" style="margin-left:4px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="dash-icon" style="background: var(--green-light); color: var(--green);">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+                <div class="dash-info">
+                    <small>Total Hadir</small>
+                    <strong id="rekap-hadir">0</strong>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <div class="dash-icon" style="background: var(--amber-light); color: var(--amber);">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div class="dash-info">
+                    <small>Terlambat</small>
+                    <strong id="rekap-terlambat">0</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dash-icon" style="background: var(--red-light); color: var(--red);">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                </div>
+                <div class="dash-info">
+                    <small>Tidak Hadir</small>
+                    <strong id="rekap-absen">0</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="dash-icon" style="background: var(--blue-light); color: var(--blue);">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </div>
+                <div class="dash-info">
+                    <small>Total Hari Kerja</small>
+                    <strong id="rekap-harikerja">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="rincian-card">
+            <div class="rincian-title">Rincian Tidak Hadir</div>
+            <div class="rincian-grid">
+                <div class="rincian-item">
+                    <span>Izin</span>
+                    <strong style="color: var(--amber);" id="rekap-izin">0</strong>
+                </div>
+                <div class="rincian-item">
+                    <span>Sakit</span>
+                    <strong style="color: var(--purple);" id="rekap-sakit">0</strong>
+                </div>
+                <div class="rincian-item">
+                    <span>Cuti</span>
+                    <strong style="color: var(--blue);" id="rekap-cuti">0</strong>
+                </div>
+                <div class="rincian-item">
+                    <span>Tanpa Ket.</span>
+                    <strong style="color: var(--red);" id="rekap-tanpa">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="rincian-title" style="margin-bottom:0;">Riwayat Kehadiran</div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th>Jam Masuk</th>
+                            <th>Jam Pulang</th>
+                            <th>Keterlambatan</th>
+                            <th>Kegiatan</th>
+                            <th>Foto</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-rekap"></tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function initRekap() {
+    const input = $('filter-bulan');
+    input.value = bulanIni();
+    input.onchange = () => {
+        const val = input.value;
+        if (!val) return;
+        const [year, month] = val.split('-');
+        $('periode-text').textContent = new Date(year, month - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        hitungRekap();
+    };
+
+    // Handler tutup modal foto (revoke object URL agar tidak memory leak)
+    const tutupModal = () => {
+        const img = $('foto-modal-img');
+        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        img.src = '';
+        $('foto-modal').classList.remove('active');
+    };
+    $('foto-modal-close').onclick = tutupModal;
+    $('foto-modal').onclick = (e) => { if (e.target.id === 'foto-modal') tutupModal(); };
+
+    hitungRekap();
+}
+
+async function hitungRekap() {
+    const val = $('filter-bulan').value; if (!val) return;
+    let hasil;
+    try { hasil = await Api.get(`/api/absensi/rekap?bulan=${encodeURIComponent(val)}`); }
+    catch (e) { $('tabel-rekap').innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 30px; color: var(--red);">${esc(e.message)}</td></tr>`; return; }
+    if (!$('tabel-rekap') || $('filter-bulan').value !== val) return;
+
+    const r = hasil.rekap;
+    $('rekap-hadir').textContent = r.hadir;
+    $('rekap-terlambat').textContent = r.terlambat;
+    $('rekap-absen').textContent = r.izin + r.sakit + r.cuti + r.tanpaKeterangan;
+    $('rekap-izin').textContent = r.izin;
+    $('rekap-sakit').textContent = r.sakit;
+    $('rekap-cuti').textContent = r.cuti;
+    $('rekap-tanpa').textContent = r.tanpaKeterangan;
+    $('rekap-harikerja').textContent = hasil.hariKerja;
+
+    const warna = { hadir: 'green', izin: 'amber', sakit: 'purple', cuti: 'blue' };
+
+    // Helper: tombol foto masuk & pulang dalam satu grup (data-nama = nama file mentah)
+    const tombolFoto = (fotoMasuk, fotoPulang) => {
+        const btn = (namaFile, label, kelas) => {
+            if (!namaFile) {
+                return `<button type="button" class="btn-lihat-foto kosong" disabled>
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    ${label}
+                </button>`;
+            }
+            return `<button type="button" class="btn-lihat-foto ${kelas}" data-nama="${esc(namaFile)}" data-label="Foto ${label}">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                ${label}
+            </button>`;
+        };
+        return `<div class="foto-btn-group">
+            ${btn(fotoMasuk, 'Masuk', '')}
+            ${btn(fotoPulang, 'Pulang', 'pulang')}
+        </div>`;
+    };
+
+    const rows = hasil.riwayat.map(d => {
+        let keterlambatan = '-';
+        if (d.status === 'hadir') {
+            keterlambatan = d.statusWaktu === 'terlambat'
+                ? '<span class="badge-telat">Terlambat</span>'
+                : '<span style="color:var(--green);font-weight:600;font-size:13px;">Tepat Waktu</span>';
+        }
+
+        const kegiatan = d.kegiatan
+            ? `<div class="kegiatan-cell"><span class="kegiatan-text">${esc(d.kegiatan)}</span></div>`
+            : `<div class="kegiatan-cell"><span class="kegiatan-empty">-</span></div>`;
+
+        return `
+            <tr>
+                <td style="font-weight: 600; white-space: nowrap;">${new Date(d.tanggal + 'T00:00:00').toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'})}</td>
+                <td><span style="color:var(--${warna[d.status] || 'ink'});font-weight:600;">${esc(d.status.charAt(0).toUpperCase() + d.status.slice(1))}</span></td>
+                <td>${d.jamMasuk || '-'}</td>
+                <td>${d.jamPulang || '-'}</td>
+                <td>${keterlambatan}</td>
+                <td>${kegiatan}</td>
+                <td>${tombolFoto(d.fotoMasuk, d.fotoPulang)}</td>
+            </tr>
+        `;
+    }).join('');
+    $('tabel-rekap').innerHTML = rows || '<tr><td colspan="7" style="text-align:center; padding: 30px; color: var(--muted);">Belum ada data absensi pada periode ini.</td></tr>';
+
+    // Event klik tombol foto → pakai Api.urlFoto() (sudah handle token + 401)
+    $('tabel-rekap').querySelectorAll('.btn-lihat-foto[data-nama]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const namaFile = btn.dataset.nama;
+            const label = btn.dataset.label;
+            const teksAsli = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = 'Memuat...';
+            try {
+                const objUrl = await Api.urlFoto(namaFile);
+                $('foto-modal-img').src = objUrl;
+                $('foto-modal-img').alt = label;
+                $('foto-modal-caption').textContent = label;
+                $('foto-modal').classList.add('active');
+            } catch (e) {
+                alert('Gagal memuat foto: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = teksAsli;
+            }
+        });
+    });
+}
+
+/* ============================================================
+   6. KAMERA & SIMPAN DATA
+   ============================================================ */
+async function bukaKamera(target) {
+    try {
+        stopKamera();
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'user' }, 
+            audio: false 
+        });
+        
+        streamKamera = stream;
+        const vid = $(`video-${target}`);
+        const wrapper = $(`wrapper-${target}`);
+        const shutter = $(`shutter-${target}`);
+        const preview = $(`preview-${target}`);
+        
+        vid.srcObject = stream; 
+        vid.style.display = 'block';
+        vid.setAttribute('playsinline', ''); 
+        vid.muted = true;
+        
+        shutter.style.display = 'block';
+        preview.style.display = 'none';
+        
+        wrapper.classList.add('active'); 
+        wrapper.querySelector('.icon-camera').style.display = 'none';
+        wrapper.querySelector('.teks-kamera').style.display = 'none';
+        $(`konfirmasi-${target}`).style.display = 'none';
+        
+        await vid.play();
+    } catch (err) {
+        setPesan(`pesan-foto-${target}`, 'Akses kamera ditolak/gagal. Gunakan localhost.', 'error');
+    }
+}
+
+function stopKamera() {
+    if (streamKamera) { streamKamera.getTracks().forEach(t => t.stop()); streamKamera = null; }
+}
+
+function ambilFoto(target) {
+    const vid = $(`video-${target}`), canvas = $(`canvas-${target}`);
+    const preview = $(`preview-${target}`);
+    const shutter = $(`shutter-${target}`);
+    const wrapper = $(`wrapper-${target}`);
+    
+    if (!vid.videoWidth) return;
+    
+    canvas.width = vid.videoWidth; 
+    canvas.height = vid.videoHeight;
+    canvas.getContext('2d').drawImage(vid, 0, 0);
+    fotoSementara[target] = canvas.toDataURL('image/jpeg', 0.6);
+    
+    vid.style.display = 'none';
+    shutter.style.display = 'none';
+    
+    preview.src = fotoSementara[target];
+    preview.style.display = 'block';
+    
+    wrapper.classList.remove('active'); 
+    stopKamera();
+    $(`konfirmasi-${target}`).style.display = 'flex';
+}
+
+function cekTombol() {
+    const isHadir = $('status-kehadiran').value === 'hadir';
+    if (isHadir) $('btn-absen-masuk').disabled = !fotoMasuk || !posisiTerakhir;
+    else $('btn-absen-masuk').disabled = false;
+
+    const rec = absenHariIni;
+    if (rec) { $('btn-absen-masuk').disabled = true; $('btn-absen-masuk').textContent = 'Sudah Absen Hari Ini'; }
+    const bolehPulang = !!rec && rec.status === 'hadir' && !rec.jamPulang;
+    $('btn-tab-pulang').disabled = !bolehPulang;
+    $('btn-simpan-kegiatan').disabled = !bolehPulang;
+    $('btn-absen-pulang').disabled = !bolehPulang || $('kegiatan-pulang').value.trim().length < 5 || !fotoPulang || !posisiTerakhir;
+}
+
+async function buatFormAbsen(foto) {
+    const form = new FormData();
+    form.append('lat', posisiTerakhir.lat);
+    form.append('lon', posisiTerakhir.lon);
+    if (foto) form.append('foto', await Api.dataUrlKeBlob(foto), 'selfie.jpg');
+    return form;
+}
+
+async function kirimMasuk() {
+    const status = $('status-kehadiran').value;
+    const tombol = $('btn-absen-masuk');
+    try {
+        tombol.disabled = true;
+        let form = new FormData();
+        if (status === 'hadir') {
+            if (!posisiTerakhir) throw new Error('Lokasi belum valid.');
+            if (!fotoMasuk) throw new Error('Foto selfie wajib dilampirkan.');
+            form = await buatFormAbsen(fotoMasuk);
+        } else {
+            const alasan = $('alasan-izin').value.trim();
+            if (!alasan) throw new Error('Alasan wajib diisi.');
+            form.append('alasan', alasan);
+        }
+        form.append('status', status);
+        const hasil = await Api.kirimForm('/api/absensi/masuk', form);
+        absenHariIni = hasil.absensi;
+        setPesan('pesan-masuk', hasil.pesan, 'success');
+        setTimeout(() => { location.hash = '#beranda'; }, 1500);
+    } catch (e) {
+        setPesan('pesan-masuk', e.message, 'error');
+        tombol.disabled = false;
+    }
+}
+
+async function simpanKegiatan() {
+    try {
+        const kegiatan = $('kegiatan-pulang').value.trim();
+        const hasil = await Api.put('/api/absensi/kegiatan', { kegiatan });
+        if (absenHariIni) absenHariIni.kegiatan = hasil.kegiatan;
+        setPesan('pesan-kegiatan', hasil.pesan, 'success');
+        cekTombol();
+    } catch (e) { setPesan('pesan-kegiatan', e.message, 'error'); }
+}
+
+async function kirimPulang() {
+    const tombol = $('btn-absen-pulang');
+    try {
+        tombol.disabled = true;
+        if (!posisiTerakhir) throw new Error('Lokasi belum valid.');
+        if (!fotoPulang) throw new Error('Foto selfie wajib dilampirkan.');
+        await Api.put('/api/absensi/kegiatan', { kegiatan: $('kegiatan-pulang').value.trim() });
+        const hasil = await Api.kirimForm('/api/absensi/pulang', await buatFormAbsen(fotoPulang));
+        absenHariIni = hasil.absensi;
+        setPesan('pesan-pulang', hasil.pesan, 'success');
+        setTimeout(() => { location.hash = '#beranda'; }, 1500);
+    } catch (e) {
+        setPesan('pesan-pulang', e.message, 'error');
+        tombol.disabled = false;
+    }
+}
+
+/* ============================================================
+   7. MULAI APLIKASI
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!Api.wajibPeran('pegawai')) return;
+    $('btn-keluar').onclick = () => { stopKamera(); Api.keluar('pegawai'); };
+
+    try { KONFIG = await Api.get('/api/konfigurasi').catch(() => KONFIG); pegawaiAktif = await Api.get('/api/profil'); }
+    catch (e) { $('app-main').innerHTML = `<div class="card" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;">${esc(e.message)}</div>`; return; }
+
+    window.addEventListener('hashchange', () => {
+        const page = location.hash.replace('#', '') || 'beranda';
+        if (PAGES[page]) navigate(page);
+    });
+
+    const awal = location.hash.replace('#', '');
+    if (!PAGES[awal]) location.hash = '#beranda';
+    else navigate(awal);
+});
+</script>
+</body>
+</html>
